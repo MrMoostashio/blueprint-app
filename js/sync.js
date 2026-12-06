@@ -104,6 +104,14 @@ function startFresh(){
   BP.save();
 }
 
+/* ---------- screen readout (helps fix layout on the phone) ---------- */
+function screenInfo(){
+  const pr=document.createElement('div'); pr.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+  document.body.append(pr); const cs=getComputedStyle(pr); const t=cs.paddingTop, b=cs.paddingBottom; pr.remove();
+  const ph=document.getElementById('phone').getBoundingClientRect();
+  return `screen ${screen.width}x${screen.height} · window ${innerWidth}x${innerHeight} · app ${Math.round(ph.width)}x${Math.round(ph.height)} · safe top ${t} bottom ${b} · standalone ${!!navigator.standalone}`;
+}
+
 /* ---------- settings sheet ---------- */
 BP.openSettings = () => {
   const body=el('<div></div>'); const sh=BP.sheet('Settings',body);
@@ -122,7 +130,8 @@ BP.openSettings = () => {
       <button class="btn danger" id="fr" style="margin-top:10px">Start fresh (remove sample data)</button>
       <span class="lbl">App</span>
       <button class="btn line" id="upd">Update now</button>
-      <p class="sub" style="font-size:11px;margin:14px 0 0;color:var(--dim)">Version ${esc(BP.VERSION||'?')}. Updating keeps all your entries and photos.</p>`;
+      <p class="sub" style="font-size:11px;margin:14px 0 0;color:var(--dim)">Version ${esc(BP.VERSION||'?')}. Updating keeps all your entries and photos.</p>
+      <p class="sub" style="font-size:10px;margin:6px 0 0;color:var(--dim)">${esc(screenInfo())}</p>`;
     const q=s=>body.querySelector(s);
     if(on){
       q('#now').onclick=async e=>{ e.target.textContent='Syncing…'; try{ const m=await BP.sync.now(); BP.toast(m.length?m.join(' · '):'Up to date'); sh.close(); BP.refresh(); }catch(err){ BP.toast('Sync failed. Check signal or token.'); draw(); } };
