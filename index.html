@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blueprint">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/favicon.png">
+<title>The Blueprint</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="stage" id="stage"></div>
+  <nav class="nav" id="nav"></nav>
+</div>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/home.js"></script>
+<script src="js/consistency.js"></script>
+<script src="js/blueprint.js"></script>
+<script src="js/art.js"></script>
+<script src="js/marble.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/wrapped.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/closet-data.js"></script>
+<script src="js/wardrobe.js"></script>
+<script src="js/stubs.js"></script>
+<script>BP.start(); BP.sync&&BP.sync.auto();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
