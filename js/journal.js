@@ -187,7 +187,7 @@ BP.momentSrc = async (m) => m.sample ? BP.art(m.seed) : (await BP.photos.url(m.i
 function loadImg(m,img){ BP.momentSrc(m).then(u=>{ if(u) img.src=u; }); }
 function viewMoment(m){
   const ov=el(`<div style="position:absolute;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;animation:fade .2s both">
-    <div class="row sp" style="padding:calc(var(--safe-top) + 4px) 16px 8px"><button class="icon-btn" id="x">✕</button><button class="icon-btn ${m.fav?'on':''}" id="f">${BP.icon('heart')}</button></div>
+    <div class="row sp" style="padding:calc(var(--safe-top) + 14px) 16px 8px"><button class="icon-btn" id="x">✕</button><button class="icon-btn ${m.fav?'on':''}" id="f">${BP.icon('heart')}</button></div>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0"><img style="max-width:100%;max-height:100%;object-fit:contain"></div>
     <div style="padding:14px 22px 26px"><div class="eyebrow">${BP.prettyDate(m.date)}</div>
     <input class="field" id="c" placeholder="Add a caption…" value="${esc(m.caption)}" style="margin:8px 0 10px"><button class="pill small ghost" id="d" style="color:#c46a5a">Delete</button></div></div>`);
