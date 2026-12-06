@@ -32,6 +32,14 @@
 <script src="js/closet-data.js"></script>
 <script src="js/wardrobe.js"></script>
 <script src="js/stubs.js"></script>
+<script>
+/* iPhone home-screen mode: make the app fill the whole screen, including under the home bar */
+(function fitScreen(){
+  const fit=()=>{ const ph=document.getElementById('phone');
+    if(navigator.standalone && window.innerWidth<520){ ph.style.bottom='auto'; ph.style.height=Math.max(window.innerHeight,screen.height)+'px'; } };
+  fit(); addEventListener('resize',fit); addEventListener('orientationchange',fit);
+})();
+</script>
 <script>BP.start(); BP.sync&&BP.sync.auto();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   let had=!!navigator.serviceWorker.controller, reloaded=false;
