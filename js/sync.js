@@ -120,7 +120,9 @@ BP.openSettings = () => {
       <span class="lbl">This phone</span>
       <button class="btn line" id="bk">Save a backup file</button>
       <button class="btn danger" id="fr" style="margin-top:10px">Start fresh (remove sample data)</button>
-      <p class="sub" style="font-size:11px;margin:14px 0 0;color:var(--dim)">Nothing here changes your Blueprint or entries unless you tap it.</p>`;
+      <span class="lbl">App</span>
+      <button class="btn line" id="upd">Update now</button>
+      <p class="sub" style="font-size:11px;margin:14px 0 0;color:var(--dim)">Version ${esc(BP.VERSION||'?')}. Updating keeps all your entries and photos.</p>`;
     const q=s=>body.querySelector(s);
     if(on){
       q('#now').onclick=async e=>{ e.target.textContent='Syncing…'; try{ const m=await BP.sync.now(); BP.toast(m.length?m.join(' · '):'Up to date'); sh.close(); BP.refresh(); }catch(err){ BP.toast('Sync failed. Check signal or token.'); draw(); } };
@@ -134,6 +136,10 @@ BP.openSettings = () => {
         catch(e){ localStorage.removeItem(KEY); BP.toast('Could not connect. Check the repo name and token.'); }
       };
     }
+    q('#upd').onclick=async()=>{
+      try{ const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(r) await r.update(); const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }catch(e){}
+      location.reload();
+    };
     q('#bk').onclick=()=>{
       const blob=new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='blueprint-backup-'+BP.today()+'.json'; document.body.append(a); a.click(); a.remove();
