@@ -5,9 +5,9 @@
   --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --nav-h:62px;
-  --safe-top:max(env(safe-area-inset-top),44px);
+  --safe-top:env(safe-area-inset-top,0px);
 }
-@media (min-width:520px){:root{--safe-top:22px}}
+@media (min-width:520px){:root{--safe-top:0px}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#050505;color:var(--text);font-family:var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -21,7 +21,7 @@ body{display:flex;align-items:center;justify-content:center}
   .phone{position:relative;inset:auto;width:414px;height:min(896px,calc(100vh - 28px));border-radius:42px;border:1px solid #2a2724;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 }
 .stage{flex:1;position:relative;overflow:hidden}
-.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-top) + 8px) 22px 28px;scrollbar-width:none;animation:pagein .35s ease both}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-top) + 22px) 22px 28px;scrollbar-width:none;animation:pagein .35s ease both}
 .page::-webkit-scrollbar{display:none}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
@@ -140,11 +140,11 @@ textarea.field{resize:vertical;min-height:90px;line-height:1.5}
 /* ---------- Monthly Wrapped ---------- */
 .wr{position:absolute;inset:0;z-index:40;background:#0b0a09;overflow:hidden;animation:fade .35s both;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .wr.paused *{animation-play-state:paused!important}
-.wr-prog{position:absolute;top:calc(var(--safe-top) - 8px);left:14px;right:14px;display:flex;gap:4px;z-index:6}
+.wr-prog{position:absolute;top:calc(var(--safe-top) + 12px);left:14px;right:14px;display:flex;gap:4px;z-index:6}
 .wr-prog i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.22)}
 .wr-prog i.done{background:rgba(255,255,255,.9)}
-.wr-x{position:absolute;top:calc(var(--safe-top) + 6px);right:12px;z-index:7;width:36px;height:36px;font-size:18px;color:rgba(255,255,255,.8)}
-.wr-slide{position:absolute;inset:0;padding:calc(var(--safe-top) + 54px) 26px 40px;display:flex;flex-direction:column;overflow:hidden}
+.wr-x{position:absolute;top:calc(var(--safe-top) + 24px);right:12px;z-index:7;width:36px;height:36px;font-size:18px;color:rgba(255,255,255,.8)}
+.wr-slide{position:absolute;inset:0;padding:calc(var(--safe-top) + 64px) 26px 40px;display:flex;flex-direction:column;overflow:hidden}
 .wr-tap{position:absolute;inset:0;z-index:5}
 .wr-in{opacity:0;animation:wrin .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
 @keyframes wrin{from{opacity:0;transform:translateY(18px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
@@ -187,7 +187,7 @@ textarea.field{resize:vertical;min-height:90px;line-height:1.5}
 .feat .cap{margin-top:20px;text-align:center}
 .feat .cap b{display:block;font-family:var(--serif);font-weight:400;font-style:italic;font-size:21px;line-height:1.25;color:#fff}
 .feat .cap span{font-size:12px;color:rgba(255,255,255,.65);display:block;margin-top:6px}
-.wr-cr-title{position:absolute;z-index:4;left:26px;right:26px;top:calc(var(--safe-top) + 54px)}
+.wr-cr-title{position:absolute;z-index:4;left:26px;right:26px;top:calc(var(--safe-top) + 64px)}
 
 /* color slides */
 .orb{width:210px;height:210px;margin:4px auto 20px;position:relative;flex:none}
