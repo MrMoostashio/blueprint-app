@@ -127,7 +127,7 @@ BP.openSettings = () => {
         <button class="btn" id="save">Connect</button>`}
       <span class="lbl">This phone</span>
       <button class="btn line" id="bk">Save a backup file</button>
-      <button class="btn danger" id="fr" style="margin-top:10px">Start fresh (remove sample data)</button>
+      ${(window.SAMPLE&&SAMPLE.clean)?'':'<button class="btn danger" id="fr" style="margin-top:10px">Start fresh (remove sample data)</button>'}
       <span class="lbl">App</span>
       <button class="btn line" id="upd">Update now</button>
       <p class="sub" style="font-size:11px;margin:14px 0 0;color:var(--dim)">Version ${esc(BP.VERSION||'?')}. Updating keeps all your entries and photos.</p>
@@ -153,7 +153,7 @@ BP.openSettings = () => {
       const blob=new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='blueprint-backup-'+BP.today()+'.json'; document.body.append(a); a.click(); a.remove();
     };
-    q('#fr').onclick=()=>{ if(confirm('Remove all sample data (fake entries, photos, clothes, habit history)? Your own entries and Blueprint stay.')){ startFresh(); sh.close(); BP.go('home'); BP.toast('Sample data removed'); } };
+    if(q('#fr')) q('#fr').onclick=()=>{ if(confirm('Remove all sample data (fake entries, photos, clothes, habit history)? Your own entries and Blueprint stay.')){ startFresh(); sh.close(); BP.go('home'); BP.toast('Sample data removed'); } };
   };
   draw();
 };
