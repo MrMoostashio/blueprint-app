@@ -71,6 +71,7 @@ function applyJSON(j){
     (j.mantras||[]).forEach(m=>{ if(m&&!S.customMessages.includes(m)) S.customMessages.push(m); });
     return BP.monthLabel(j.key)+' Wrapped is ready';
   }
+  if(j.type==='restore'&&j.state&&j.state.habits){ BP.state=j.state; return 'Your data was restored'; }
   if(j.type==='blueprint'){
     S.blueprint={northStar:j.data.northStar,categories:j.data.categories.map(c=>({id:c.id,name:c.name,items:c.items.map(i=>({id:BP.uid(),title:i.title,text:i.text}))}))};
     return 'Blueprint updated';
