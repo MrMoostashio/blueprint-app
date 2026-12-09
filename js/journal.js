@@ -26,7 +26,7 @@ function ensure(){
     s.weekReads=s.weekReads||{};
     (s.entries||SAMPLE.journalEntries.map(e=>({id:BP.uid(),...e}))).forEach(e=>s.journal.push({id:e.id||BP.uid(),date:e.date,title:e.title||'',text:e.text,parts:[],sample:true}));
     (s.pulses||SAMPLE.weeklyPulses.map(p=>({id:BP.uid(),...p}))).forEach(p=>{
-      s.journal.push({id:p.id||BP.uid(),date:p.date,title:`Week ${p.weekNumber} Pulse`,text:p.transcript,parts:[...PARTS],sample:true});
+      s.journal.push({id:p.id||BP.uid(),date:p.date,title:`Week ${p.weekNumber} Pulse`,text:p.transcript,sample:true});
       s.weekReads[weekStart(p.date)]={aiSummary:p.aiSummary,themes:p.themes,highlights:p.highlights,challenges:p.challenges,suggestions:p.suggestions,count:1,sample:true};
     });
     delete s.entries; delete s.pulses;
@@ -83,21 +83,20 @@ BP.pages.journal = { render(page, opts){
 /* ---------------- unified feed ---------------- */
 function feed(body){
   body.innerHTML=`<button class="btn" id="ne">New entry</button>
-    <p class="sub" style="margin:12px 0 22px;font-size:12px">Write whenever you like. Tag an entry Headspace, Highlights, Alignment or Adjustment to build your weekly picture as you go, or leave it untagged. Skipping is fine.</p>`;
+    <p class="sub" style="margin:12px 0 22px;font-size:12px">Write whenever you like. Pick Headspace, Highlights, Alignment or Adjustment for prompt ideas, or just write. Skipping is fine.</p>`;
   body.querySelector('#ne').onclick=()=>entryEdit(null,[]);
+  BP.state.journal.forEach(e=>{ delete e.parts; });
   const weeks={};
   BP.state.journal.forEach(e=>(weeks[weekStart(e.date)]||(weeks[weekStart(e.date)]=[])).push(e));
   Object.keys(weeks).sort().reverse().forEach(ws=>{
     const list=weeks[ws].sort((a,b)=>b.date.localeCompare(a.date));
-    const covered=new Set(); list.forEach(e=>(e.parts||[]).forEach(p=>covered.add(p)));
     const read=BP.state.weekReads[ws];
     const sec=el(`<section style="margin-bottom:28px">
       <div class="row sp" style="margin-bottom:10px"><span class="serif" style="font-size:20px">${weekLabel(ws)}</span><span class="count" style="font-size:12px;color:var(--muted)">${list.length} ${list.length===1?'entry':'entries'}</span></div>
-      <div class="chip-row" style="gap:6px;margin-bottom:12px">${PARTS.map(p=>`<span class="chip ${covered.has(p)?'on':''}" style="height:26px;min-width:0;font-size:11px;padding:0 9px">${p}</span>`).join('')}</div>
       <button class="pill small ghost" data-read style="margin-bottom:8px">${read?'View this week\'s reflection':'Reflect on this week'}</button></section>`);
     sec.querySelector('[data-read]').onclick=()=>weekRead(ws,list);
     list.forEach(e=>{
-      const c=el(`<button class="asp"><div class="eyebrow">${BP.prettyDate(e.date)}${(e.parts&&e.parts.length&&e.parts.length<4)?' · '+e.parts.join(' + '):e.parts&&e.parts.length===4?' · Full Pulse':''}</div>${e.title?`<div class="t serif" style="font-size:18px;margin-top:6px;font-weight:400">${esc(e.title)}</div>`:''}<div class="d" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(e.text)}</div></button>`);
+      const c=el(`<button class="asp"><div class="eyebrow">${BP.prettyDate(e.date)}</div>${e.title?`<div class="t serif" style="font-size:18px;margin-top:6px;font-weight:400">${esc(e.title)}</div>`:''}<div class="d" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(e.text)}</div></button>`);
       c.onclick=()=>entryEdit(e); sec.append(c);
     });
     body.append(sec);
@@ -113,14 +112,12 @@ function weekRead(ws,list){
   const draw=()=>{
     const r=BP.state.weekReads[ws];
     const sec=(t,arr)=>arr&&arr.length?`<span class="lbl">${t}</span><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6">${arr.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'';
-    const missing=PARTS.filter(p=>!list.some(e=>(e.parts||[]).includes(p)));
     body.innerHTML=`<div class="eyebrow">${weekLabel(ws)} · ${list.length} ${list.length===1?'entry':'entries'} read</div>
       <div style="margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:14px;background:var(--bg)">
         <div class="eyebrow" style="color:var(--orange)">Interpretation · simulated, not real AI</div>
         <p style="font-size:14px;line-height:1.6;margin:10px 0 0">${esc(r.aiSummary)}</p>
         ${sec('Themes',r.themes)}${sec('Highlights',r.highlights)}${sec('Challenges',r.challenges)}${sec('Worth considering',r.suggestions)}
       </div>
-      ${missing.length&&missing.length<4?`<p class="sub" style="margin-top:14px;font-size:12px">No ${missing.join(' or ')} entry this week yet. That's optional.</p>`:''}
       ${r.sample?'':`<button class="btn line" id="rf" style="margin-top:16px">Refresh from this week's entries</button>`}`;
     const rf=body.querySelector('#rf'); if(rf) rf.onclick=()=>{ make(); draw(); BP.toast('Updated'); };
   };
@@ -129,7 +126,7 @@ function weekRead(ws,list){
 
 function entryEdit(e,preParts){
   const isNew=!e;
-  const parts=new Set(e?e.parts||[]:preParts||[]);
+  const parts=new Set(preParts||[]); // prompt picker only, never saved
   const key='bp.draft.entry';
   const b=el(`<div>
     <div class="chip-row" id="pt" style="margin-bottom:10px">${PARTS.map(p=>`<button class="chip ${parts.has(p)?'on':''}" data-p="${p}">${p}</button>`).join('')}</div>
@@ -145,9 +142,9 @@ function entryEdit(e,preParts){
   const tx=b.querySelector('#x'); if(isNew) tx.oninput=()=>localStorage.setItem(key,tx.value);
   b.querySelector('#s').onclick=()=>{
     const text=tx.value.trim(); if(!text){ BP.toast('Write something first'); return; }
-    const title=b.querySelector('#t').value.trim(), ps=PARTS.filter(p=>parts.has(p));
-    if(isNew){ BP.state.journal.push({id:BP.uid(),date:BP.today(),title,text,parts:ps}); localStorage.removeItem(key); }
-    else { e.title=title; e.text=text; e.parts=ps; }
+    const title=b.querySelector('#t').value.trim();
+    if(isNew){ BP.state.journal.push({id:BP.uid(),date:BP.today(),title,text}); localStorage.removeItem(key); }
+    else { e.title=title; e.text=text; delete e.parts; }
     delete BP.state.weekReads[weekStart(isNew?BP.today():e.date)]?.count; // reflection can be refreshed
     BP.save(); sh.close(); BP.refresh();
   };
