@@ -35,7 +35,9 @@
 <script>BP.start(); BP.sync&&BP.sync.auto();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   let had=!!navigator.serviceWorker.controller, reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had&&!reloaded){ reloaded=true; location.reload(); } });
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ 
+    const last=+localStorage.getItem("bp.swReload")||0;
+    if(had&&!reloaded&&Date.now()-last>300000){ reloaded=true; localStorage.setItem("bp.swReload",Date.now()); location.reload(); } });
   navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});
 }</script>
 </body>
